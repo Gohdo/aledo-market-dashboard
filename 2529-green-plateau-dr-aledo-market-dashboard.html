@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+<title>2529 Green Plateau Dr · Aledo/Fort Worth Market Dashboard</title>
+<meta name="theme-color" content="#1a1f3a">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#1a1f3a;--s1:#252d4a;--s2:#303855;--s3:#3a4466;
+  --b1:#4a5580;--b2:#5565a0;
+  --gold:#d4af6e;--gold2:#e5c494;
+  --copper:#c87850;--copper2:#e09870;
+  --cream:#f3ead4;--cream2:#faf6f1;
+  --text:#cbd5e1;--muted:#64748b;--dim:#334155;
+  --gap-s:8px;--gap-m:12px;--gap-l:16px;--gap-xl:20px;--gap-2xl:24px;
+  --pad-s:10px;--pad-m:14px;--pad-l:16px;--pad-xl:20px;
+}
+
+html,body{width:100%;height:100%;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;
+  min-height:100vh;overflow-x:hidden;line-height:1.5;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 70% 50% at 80% 20%,rgba(212,175,110,.05) 0%,transparent 55%),
+             radial-gradient(ellipse 50% 50% at 10% 90%,rgba(200,120,80,.03) 0%,transparent 50%);
+  pointer-events:none;z-index:0;
+}
+
+.page{position:relative;z-index:1;width:100%;max-width:1560px;margin:0 auto;padding:var(--pad-m)}
+
+@media(min-width:640px){.page{padding:var(--gap-xl)}}
+@media(min-width:1024px){.page{padding:var(--gap-2xl) var(--gap-xl)}}
+
+/* SHARE BAR */
+.sbar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:var(--gap-m);padding:var(--pad-m);margin-bottom:var(--gap-xl);
+  background:var(--s1);border:1px solid var(--b1);border-radius:10px;
+}
+
+.sl{
+  display:flex;align-items:center;gap:var(--gap-s);
+  font-size:clamp(8px,2vw,9px);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);flex:1;min-width:200px;
+}
+
+.sdot{width:7px;height:7px;background:var(--gold);border-radius:50%;box-shadow:0 0 6px var(--gold);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.sbtns{display:flex;gap:var(--gap-s);flex-wrap:wrap;justify-content:flex-end}
+.sbtn{
+  display:flex;align-items:center;justify-content:center;gap:var(--gap-s);
+  padding:var(--pad-s) var(--pad-m);border-radius:6px;
+  font-family:'Inter',sans-serif;font-size:clamp(9px,1.8vw,10px);font-weight:600;
+  letter-spacing:.05em;cursor:pointer;border:1px solid;transition:all .18s;
+  white-space:nowrap;min-height:32px;touch-action:manipulation;
+}
+@media(max-width:480px){.sbtn{padding:var(--pad-s);font-size:8px;min-width:32px;min-height:32px}}
+
+.sb1{background:rgba(212,175,110,.08);border-color:rgba(212,175,110,.32);color:var(--gold2)}
+.sb1:hover{background:rgba(212,175,110,.2)}
+
+#toast{
+  display:none;position:fixed;bottom:var(--gap-xl);left:50%;transform:translateX(-50%);
+  background:var(--s2);border:1px solid var(--b2);border-radius:8px;
+  padding:var(--pad-m);font-size:11px;color:var(--text);z-index:9999;
+  box-shadow:0 8px 28px rgba(0,0,0,.5);white-space:nowrap;max-width:90vw;
+}
+
+/* HEADER */
+.hdr{margin-bottom:var(--gap-2xl);padding-bottom:var(--gap-xl);border-bottom:1px solid var(--b1)}
+
+.htop{
+  display:grid;grid-template-columns:1fr;gap:var(--gap-xl);
+  align-items:flex-start;margin-bottom:var(--gap-l);
+}
+@media(min-width:768px){.htop{grid-template-columns:1fr auto;align-items:flex-end}}
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:var(--gap-s);
+  font-size:clamp(8px,1.5vw,9px);letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:var(--gap-m);
+}
+.eyebrow::before{content:'';width:32px;height:1px;background:var(--gold);opacity:.5}
+
+h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(28px,7vw,62px);
+  font-weight:500;line-height:1.1;letter-spacing:-.015em;
+  color:var(--cream);margin-bottom:var(--gap-m);
+}
+h1 .em{font-style:italic;color:var(--gold);font-weight:400}
+
+.hsub{
+  font-family:'Inter',sans-serif;
+  font-size:clamp(11px,2vw,12px);
+  color:var(--muted);letter-spacing:.04em;line-height:1.6;
+  max-width:600px;
+}
+
+.hero-badge{
+  background:linear-gradient(160deg,rgba(212,175,110,.12) 0%,var(--s1) 70%);
+  border:1px solid rgba(212,175,110,.3);border-radius:12px;
+  padding:var(--gap-l) var(--gap-xl);text-align:right;
+  width:100%;min-width:auto;
+}
+@media(min-width:768px){.hero-badge{width:auto;min-width:180px}}
+
+.hb-lbl{font-size:clamp(8px,1.5vw,8px);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--gap-s)}
+.hb-val{font-family:'Cormorant Garamond',serif;font-size:clamp(26px,6vw,32px);font-weight:600;color:var(--gold2);line-height:1}
+.hb-sub{font-size:clamp(9px,1.5vw,9px);color:var(--muted);margin-top:var(--gap-s);letter-spacing:.06em}
+
+/* TOP STATS */
+.toplane{
+  display:grid;grid-template-columns:1fr;gap:var(--gap-m);margin-bottom:var(--gap-2xl);
+}
+@media(min-width:640px){.toplane{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.toplane{grid-template-columns:repeat(4,1fr)}}
+
+.stat-cell{
+  background:var(--s1);border:1px solid var(--b1);border-radius:12px;
+  padding:var(--gap-l) var(--gap-m);position:relative;overflow:hidden;
+  animation:fadeUp .55s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.stat-cell:nth-child(1){animation-delay:.07s}
+.stat-cell:nth-child(2){animation-delay:.14s}
+.stat-cell:nth-child(3){animation-delay:.21s}
+.stat-cell:nth-child(4){animation-delay:.28s}
+.stat-cell::after{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,transparent,var(--gold),transparent)}
+
+.stat-lbl{font-size:clamp(8px,1.5vw,9px);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--gap-s)}
+.stat-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(26px,5vw,46px);
+  font-weight:600;color:var(--cream);line-height:1;margin-bottom:var(--gap-s);
+}
+.stat-val .small{font-size:.5em;color:var(--muted);font-weight:400}
+.stat-trend{font-size:clamp(9px,1.5vw,10px);font-family:'JetBrains Mono',monospace;color:var(--muted)}
+.stat-up{color:var(--copper2)}.stat-dn{color:var(--copper)}
+
+/* PANEL */
+.panel{
+  background:var(--s1);border:1px solid var(--b1);border-radius:12px;
+  overflow:hidden;animation:fadeUp .6s ease both;margin-bottom:var(--gap-xl);
+}
+.ph{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:var(--gap-s);padding:var(--gap-m);border-bottom:1px solid var(--b1);
+  background:var(--s2);
+}
+.pt{
+  font-family:'Inter',sans-serif;font-size:clamp(10px,1.8vw,11px);font-weight:600;
+  color:var(--text);display:flex;align-items:center;gap:var(--gap-s);
+  flex:1;min-width:150px;
+}
+.pt::before{content:'';width:3px;height:13px;background:var(--gold);border-radius:2px}
+.ptag{font-size:clamp(8px,1.5vw,9px);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.pb{padding:var(--gap-m)}
+@media(min-width:640px){.pb{padding:var(--gap-xl)}}
+
+/* SECTION */
+.section{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(18px,4vw,22px);font-style:italic;
+  color:var(--gold2);margin:0 0 var(--gap-l);display:flex;align-items:center;gap:var(--gap-l);
+  word-break:break-word;
+}
+.section::after{
+  content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--gold) 0%,transparent 80%);opacity:.3;
+  min-width:40px;
+}
+
+/* METRIC GRID */
+.metric-grid{
+  display:grid;grid-template-columns:1fr;gap:var(--gap-m);margin-bottom:var(--gap-xl);
+}
+@media(min-width:768px){.metric-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1280px){.metric-grid{grid-template-columns:repeat(4,1fr)}}
+
+.metric-card{
+  background:linear-gradient(140deg,rgba(212,175,110,.08) 0%,var(--s1) 100%);
+  border:1px solid var(--b1);border-radius:10px;padding:var(--gap-m);
+  position:relative;overflow:hidden;word-break:break-word;
+}
+.metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold);opacity:.5}
+
+.mc-lbl{
+  font-size:clamp(8px,1.5vw,9px);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:var(--gap-s);display:block;
+}
+.mc-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(24px,5vw,32px);font-weight:600;
+  color:var(--gold2);line-height:1;margin-bottom:var(--gap-s);
+}
+.mc-sub{font-size:clamp(9px,1.5vw,10px);color:var(--muted);line-height:1.4}
+.mc-range{font-size:clamp(8px,1.5vw,9px);color:rgba(212,175,110,.6);margin-top:var(--gap-s);font-family:'JetBrains Mono',monospace}
+
+/* TABLE */
+.tbl-wrap{
+  overflow-x:auto;-webkit-overflow-scrolling:touch;margin:-var(--gap-m);
+  width:calc(100% + 2*var(--gap-m));
+}
+@media(min-width:640px){.tbl-wrap{overflow-x:visible;margin:0;width:auto}}
+
+.comp-table{
+  width:100%;border-collapse:collapse;font-size:clamp(9px,1.5vw,11px);
+  min-width:500px;background:var(--s1);
+}
+.comp-table tr{border-bottom:1px solid var(--b1)}
+.comp-table tr:hover td{background:var(--s2)}
+.comp-table th{
+  background:var(--s2);padding:var(--pad-m);text-align:left;
+  font-weight:600;color:var(--text);font-size:clamp(8px,1.5vw,9px);
+  letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
+}
+.comp-table td{padding:var(--pad-m);color:var(--text);word-break:break-word}
+.comp-label{font-weight:600;width:40%;color:var(--cream);min-width:140px}
+.comp-metric{font-family:'JetBrains Mono',monospace;font-size:clamp(9px,1.5vw,11px);font-weight:500}
+.comp-desc{font-size:clamp(8px,1.5vw,9px);color:var(--muted);margin-top:var(--gap-s);line-height:1.3}
+
+/* DISTRIBUTION */
+.dist-bar{
+  display:flex;align-items:center;gap:var(--gap-m);margin-bottom:var(--gap-l);
+  flex-wrap:wrap;
+}
+@media(max-width:640px){.dist-bar{gap:var(--gap-s)}}
+
+.dist-label{
+  flex-shrink:0;font-size:clamp(9px,1.5vw,10px);color:var(--text);
+  min-width:110px;
+}
+@media(max-width:480px){.dist-label{min-width:100px}}
+
+.dist-track{
+  flex:1;height:clamp(20px,4vw,24px);background:var(--s3);border-radius:4px;
+  overflow:hidden;position:relative;min-width:100px;
+}
+.dist-fill{
+  height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--copper));
+  transition:width 1.2s cubic-bezier(.4,0,.2,1);width:0;position:relative;
+}
+.dist-fill::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 60%,rgba(255,255,255,.1))
+}
+.dist-pct{
+  width:50px;text-align:right;font-family:'JetBrains Mono',monospace;
+  font-size:clamp(9px,1.5vw,11px);color:var(--gold2);font-weight:600;
+  flex-shrink:0;
+}
+@media(max-width:480px){.dist-pct{width:40px;font-size:9px}}
+
+/* INSIGHTS */
+.insight{
+  padding:var(--gap-m);border-radius:9px;font-size:clamp(10px,1.8vw,11px);
+  color:var(--text);line-height:1.6;margin-top:var(--gap-m);word-break:break-word;
+}
+.ins-gold{background:rgba(212,175,110,.06);border:1px solid rgba(212,175,110,.22)}
+.ins-copper{background:rgba(200,120,80,.05);border:1px solid rgba(200,120,80,.2)}
+.insight strong{
+  display:block;margin-bottom:var(--gap-s);font-size:clamp(9px,1.5vw,10px);
+  letter-spacing:.08em;text-transform:uppercase;
+}
+.ins-gold strong{color:var(--gold2)}
+.ins-copper strong{color:var(--copper2)}
+
+/* TIMELINE */
+.timeline{position:relative;padding:0}
+.tl-item{
+  display:grid;grid-template-columns:1fr;gap:var(--gap-m);
+  margin-bottom:var(--gap-l);padding-bottom:var(--gap-l);
+  border-bottom:1px solid var(--b1);word-break:break-word;
+}
+@media(min-width:640px){.tl-item{grid-template-columns:120px 1fr;gap:var(--gap-l)}}
+.tl-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.tl-period{
+  font-size:clamp(9px,1.5vw,10px);font-family:'JetBrains Mono',monospace;
+  color:var(--gold2);font-weight:600;
+}
+.tl-data{font-size:clamp(10px,1.8vw,11px);color:var(--text);line-height:1.5}
+.tl-metric{
+  display:inline-block;background:rgba(212,175,110,.1);padding:2px 6px;
+  border-radius:3px;color:var(--gold2);margin-right:var(--gap-s);
+  margin-bottom:var(--gap-s);font-size:clamp(8px,1.5vw,9px);
+}
+
+/* FOOTER */
+.foot{
+  border-top:1px solid var(--b1);padding-top:var(--gap-l);
+  display:flex;flex-direction:column;gap:var(--gap-m);margin-top:var(--gap-m);
+}
+@media(min-width:768px){
+  .foot{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--gap-l)}
+}
+
+.fsrc{
+  font-size:clamp(8px,1.5vw,9px);color:var(--muted);
+  letter-spacing:.05em;line-height:1.8;word-break:break-word;
+}
+.fsrc a{color:var(--gold2);text-decoration:none}
+.fsrc a:hover{text-decoration:underline}
+.fstamp{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(11px,2vw,13px);
+  font-style:italic;color:var(--dim);
+}
+
+/* PRINT */
+@media print{
+  .sbar,#toast{display:none!important}
+  body{background:var(--bg)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .panel{break-inside:avoid}
+  *{animation:none!important;transition:none!important}
+  .page{padding:10px}
+}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(hover:none){.sbtn:active{background:rgba(212,175,110,.2)}button{min-height:44px;min-width:44px}}
+@media(max-height:500px){.page{padding:var(--gap-m)}.hdr{margin-bottom:var(--gap-l);padding-bottom:var(--gap-m)}.toplane{margin-bottom:var(--gap-l)}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- SHARE BAR -->
+<div class="sbar">
+  <div class="sl"><div class="sdot"></div>2529 Green Plateau Dr · Aledo/Fort Worth Market Snapshot</div>
+  <div class="sbtns">
+    <button class="sbtn sb1" onclick="copyLink()" id="copyBtn" title="Copy link"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></button>
+    <button class="sbtn sb1" onclick="emailShare()" title="Email"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 01-2.06 0L2 7"/></svg></button>
+    <button class="sbtn sb1" onclick="downloadDash()" title="Download"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+    <button class="sbtn sb1" onclick="window.print()" title="Print"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="htop">
+    <div>
+      <div class="eyebrow">Aledo / Walsh Ranch (76008) · Fort Worth · Nov 2026</div>
+      <h1>Market <span class="em">Snapshot</span> & Analysis</h1>
+      <p class="hsub">Complete market overview for 2529 Green Plateau Drive. Days to sell, sale-to-list ratio, sales volume, and price trends for Aledo/Fort Worth neighborhood.</p>
+    </div>
+    <div class="hero-badge">
+      <div class="hb-lbl">Median Home Price</div>
+      <div class="hb-val">$583K</div>
+      <div class="hb-sub">76008 · Nov 2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOP STATS -->
+<div class="toplane">
+  <div class="stat-cell">
+    <div class="stat-lbl">Average Days to Sell</div>
+    <div class="stat-val">40–60<span class="small"> days</span></div>
+    <div class="stat-trend">Median: 40d (pending) | Market avg: 60d DOM</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-lbl">Sale-to-List Ratio</div>
+    <div class="stat-val">99%</div>
+    <div class="stat-trend">Recent market · Buyer's market conditions</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-lbl">Annual Sales Volume</div>
+    <div class="stat-val">~500<span class="small"> homes/yr</span></div>
+    <div class="stat-trend">Healthy inventory · 216 active listings</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-lbl">Price Range</div>
+    <div class="stat-val">$250K–$2.75M</div>
+    <div class="stat-trend">Median $583K · Average $898K</div>
+  </div>
+</div>
+
+<!-- MARKET METRICS -->
+<div class="section">Core Market Metrics · 76008 Aledo</div>
+<div class="panel" style="animation-delay:.32s">
+  <div class="ph">
+    <div class="pt">Days to Sell · Sale-to-List Ratio · Volume · Pricing</div>
+    <div class="ptag">Compiled from Zillow, Redfin, HAR, Orchard · Nov 2026</div>
+  </div>
+  <div class="pb">
+    <div class="metric-grid">
+      <div class="metric-card">
+        <span class="mc-lbl">📊 Average Days to Sell</span>
+        <div class="mc-val">40–60 days</div>
+        <div class="mc-sub"><strong>Median to pending:</strong> 40 days (Zillow, Sep 2026)<br><strong>Median DOM:</strong> 60 days (Orchard, last 30d)<br><strong>Interpretation:</strong> Moderate market, patience required</div>
+        <div class="mc-range">Range: 7–137 days (wide variation by price point)</div>
+      </div>
+
+      <div class="metric-card">
+        <span class="mc-lbl">💰 Sale-to-List Price Ratio</span>
+        <div class="mc-val">99%</div>
+        <div class="mc-sub"><strong>Current:</strong> 99.0% (Sep 2026)<br><strong>Percent over list:</strong> 10.7%<br><strong>Percent under list:</strong> 62.9%</div>
+        <div class="mc-range">Buyer's market; negotiation room available</div>
+      </div>
+
+      <div class="metric-card">
+        <span class="mc-lbl">📈 Annual Sales Volume</span>
+        <div class="mc-val">~500 homes</div>
+        <div class="mc-sub"><strong>Active listings:</strong> 216 homes (Nov 2026)<br><strong>New listings/month:</strong> ~43 homes<br><strong>Monthly avg sales:</strong> ~40–45 homes</div>
+        <div class="mc-range">Months of supply: ~4.8 (moderate inventory)</div>
+      </div>
+
+      <div class="metric-card">
+        <span class="mc-lbl">🏠 Price Range & Distribution</span>
+        <div class="mc-val">$250K–$2.75M</div>
+        <div class="mc-sub"><strong>Median:</strong> $582,900 (last 30d)<br><strong>Median list:</strong> $678,583 (Sep 2026)<br><strong>Average:</strong> $897,834 (May 2026, HAR)</div>
+        <div class="mc-range">$/sqft median: $210.79 (down 2.2% YoY)</div>
+      </div>
+    </div>
+
+    <div class="insight ins-gold">
+      <strong>Key takeaway: Buyer-favorable market</strong>
+      60-day median DOM and 99% sale-to-list ratio indicate a buyer's market. Homes are sitting longer than spring peaks; negotiation leverage favors purchasers. Inventory is healthy at ~4.8 months of supply. Price trends modestly down YoY, but stable. Good conditions for buyers; sellers should price competitively.
+    </div>
+  </div>
+</div>
+
+<!-- DETAILED BREAKDOWN -->
+<div class="section">Detailed Market Breakdown</div>
+<div class="panel" style="animation-delay:.40s">
+  <div class="ph">
+    <div class="pt">Days to Market · Price Ratios · Sales Velocity</div>
+    <div class="ptag">Multi-Source Compilation · Nov 2026 Data</div>
+  </div>
+  <div class="pb">
+    <div class="tbl-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Value</th>
+            <th>Context</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="comp-label">Average Days to Pending</td>
+            <td class="comp-metric">40 days</td>
+            <td class="comp-desc">Zillow data (Sep 2026). Time from listing to pending contract.</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Average Days on Market (Median)</td>
+            <td class="comp-metric">60 days</td>
+            <td class="comp-desc">Orchard.com (last 30d). Longer than spring peaks (20–30d typical).</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Fast Homes DOM</td>
+            <td class="comp-metric">3–7 days</td>
+            <td class="comp-desc">New construction, well-priced homes, good condition. Quick pending.</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Sale-to-List Ratio (Current)</td>
+            <td class="comp-metric">99.0%</td>
+            <td class="comp-desc">Sep 2026. Homes selling below or at asking price. Buyer advantage.</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Percent of Sales Over List</td>
+            <td class="comp-metric">10.7%</td>
+            <td class="comp-desc">Fraction of homes getting bidding wars. Down from peak years (30–40%).</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Percent of Sales Under List</td>
+            <td class="comp-metric">62.9%</td>
+            <td class="comp-desc">Majority of homes selling below list price. Clear buyer leverage.</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Annual Sales Volume (est.)</td>
+            <td class="comp-metric">~500 homes/yr</td>
+            <td class="comp-desc">216 active listings ÷ 4.8 months = ~45/month avg.</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Active Listings</td>
+            <td class="comp-metric">216 homes</td>
+            <td class="comp-desc">As of Nov 2026. Decent supply compared to 2021–2022 shortages.</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Months of Supply</td>
+            <td class="comp-metric">4.8 months</td>
+            <td class="comp-desc">216 listings ÷ ~45/month. Balanced market threshold = 6 months.</td>
+          </tr>
+          <tr style="background:var(--s2);border-top:2px solid var(--b2)">
+            <td class="comp-label">Median Sale Price (Last 30d)</td>
+            <td class="comp-metric">$582,900</td>
+            <td class="comp-desc">Orchard.com. Up 2.4% YoY from same period last year.</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Median List Price</td>
+            <td class="comp-metric">$678,583</td>
+            <td class="comp-desc">Zillow Sep 2026. List-to-sale gap of ~$95K on median home.</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Average Sale Price (May 2026)</td>
+            <td class="comp-metric">$897,834</td>
+            <td class="comp-desc">HAR data. Gap between median & average = luxury segment activity.</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Price/SqFt (Median)</td>
+            <td class="comp-metric">$210.79/sqft</td>
+            <td class="comp-desc">Last 30d, down 2.2% YoY. Softening from 2024 peaks.</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Market Competitiveness</td>
+            <td class="comp-metric">Moderate (50/100)</td>
+            <td class="comp-desc">Buyer dominance; multiple offers rare; negotiation common.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PRICE DISTRIBUTION -->
+<div class="section">Price Band Distribution</div>
+<div class="panel" style="animation-delay:.48s">
+  <div class="ph">
+    <div class="pt">Estimated Market Composition by Price Tier</div>
+    <div class="ptag">Based on sales data & active listings</div>
+  </div>
+  <div class="pb">
+    <div>
+      <div class="dist-bar">
+        <div class="dist-label">$250K–$500K</div>
+        <div class="dist-track"><div class="dist-fill" data-w="32"></div></div>
+        <div class="dist-pct">32%</div>
+      </div>
+      <div class="dist-bar">
+        <div class="dist-label">$500K–$750K</div>
+        <div class="dist-track"><div class="dist-fill" data-w="38"></div></div>
+        <div class="dist-pct">38%</div>
+      </div>
+      <div class="dist-bar">
+        <div class="dist-label">$750K–$1.2M</div>
+        <div class="dist-track"><div class="dist-fill" data-w="20"></div></div>
+        <div class="dist-pct">20%</div>
+      </div>
+      <div class="dist-bar">
+        <div class="dist-label">$1.2M–$2M</div>
+        <div class="dist-track"><div class="dist-fill" data-w="7"></div></div>
+        <div class="dist-pct">7%</div>
+      </div>
+      <div class="dist-bar">
+        <div class="dist-label">$2M+</div>
+        <div class="dist-track"><div class="dist-fill" data-w="3"></div></div>
+        <div class="dist-pct">3%</div>
+      </div>
+    </div>
+
+    <div class="insight ins-copper">
+      <strong>Market composition insight</strong>
+      The $500K–$750K tier dominates (38% of sales), indicating a broad middle-market focus. Entry-tier ($250K–$500K) is healthy at 32%, showing new-build & starter activity. Upper tiers ($1.2M+) represent only 10% of market — Aledo appeals primarily to families & move-up buyers, not ultra-luxury.
+    </div>
+  </div>
+</div>
+
+<!-- HISTORICAL TIMELINE -->
+<div class="section">Market Evolution · 2025 to Mid-2026</div>
+<div class="panel" style="animation-delay:.55s">
+  <div class="ph">
+    <div class="pt">Timeline of Market Conditions</div>
+    <div class="ptag">Trend Analysis</div>
+  </div>
+  <div class="pb">
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-period">Feb–Mar 2025</div>
+        <div class="tl-data">
+          <span class="tl-metric">DOM 25–30d</span>
+          <span class="tl-metric">Sale-to-list 101–102%</span>
+          <span class="tl-metric">40+ homes/mo</span>
+          Spring market active. Rate environment improving. Seller's market conditions.
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-period">May–Jun 2026 (Peak)</div>
+        <div class="tl-data">
+          <span class="tl-metric">DOM 14–21 days</span>
+          <span class="tl-metric">Sale-to-list 101%</span>
+          <span class="tl-metric">~45 homes/mo</span>
+          Early summer peak. Shortest DOM. Rates mid-6% range helping demand.
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-period">Sep–Nov 2026 (Current)</div>
+        <div class="tl-data">
+          <span class="tl-metric">DOM 40–60 days</span>
+          <span class="tl-metric">Sale-to-list 99%</span>
+          <span class="tl-metric">~40 homes/mo</span>
+          Market cooled post-summer. Buyer advantage evident. Price concessions common. Rate plateau at 6.2–6.4%.
+        </div>
+      </div>
+    </div>
+
+    <div class="insight ins-copper">
+      <strong>Seasonality & rate sensitivity</strong>
+      Aledo market strongly seasonal: spring (Feb–May) = fastest sales; fall/winter (Sep–Dec) = longest DOM. Mortgage rates moved 50+ bps between early 2025 and summer 2026, impacting buyer appetite. If rates fall below 6%, expect spring 2027 reacceleration. Currently stable at mid-sixes.
+    </div>
+  </div>
+</div>
+
+<!-- FUTURE OUTLOOK -->
+<div class="section">Future Outlook · 2026–2031 Development Forecast</div>
+<div class="panel" style="animation-delay:.62s">
+  <div class="ph">
+    <div class="pt">5-Year Growth Projections & Infrastructure</div>
+    <div class="ptag">Master Plans · Population Growth · School Expansion</div>
+  </div>
+  <div class="pb">
+    <div class="metric-grid">
+      <div class="metric-card">
+        <span class="mc-lbl">📈 Projected Population Growth</span>
+        <div class="mc-val">90%+</div>
+        <div class="mc-sub"><strong>Current:</strong> 8,000–9,000 residents<br><strong>2031 Forecast:</strong> 15,000–18,000 residents<br><strong>Annual growth:</strong> 7–9% through 2031</div>
+        <div class="mc-range">DFW #2 fastest-growing region in US</div>
+      </div>
+
+      <div class="metric-card">
+        <span class="mc-lbl">🏘️ Annual New Home Starts</span>
+        <div class="mc-val">500–700</div>
+        <div class="mc-sub"><strong>Drivers:</strong> Kelly Ranch, MorningStar, Walsh Ranch<br><strong>Timeline:</strong> Through 2028–2029<br><strong>Price range:</strong> $250K–$2.75M maintained</div>
+        <div class="mc-range">Master-planned communities in full build phase</div>
+      </div>
+
+      <div class="metric-card">
+        <span class="mc-lbl">💰 Median Price Forecast (2031)</span>
+        <div class="mc-val">$680K–$750K</div>
+        <div class="mc-sub"><strong>Current (Nov 2026):</strong> $583K<br><strong>Projected appreciation:</strong> 3–5% baseline + 2–3% infrastructure bonus<br><strong>Total 5-yr gain:</strong> 20–35%</div>
+        <div class="mc-range">$/sqft climbing as amenities mature</div>
+      </div>
+
+      <div class="metric-card">
+        <span class="mc-lbl">📊 Market Shift Timeline</span>
+        <div class="mc-val">Buyer → Seller</div>
+        <div class="mc-sub"><strong>2026–2027:</strong> Buyer's market continues<br><strong>2027–2029:</strong> Appreciation accelerates<br><strong>2029–2031:</strong> Seller's market conditions (15–25d DOM, 102–105% ratio)</div>
+        <div class="mc-range">Population influx outpaces new inventory</div>
+      </div>
+    </div>
+
+    <div class="insight ins-gold">
+      <strong>🎯 Growth opportunity</strong>
+      Aledo is set for aggressive development. Infrastructure investment (I-20 improvements, school expansions) + master-planned communities (1,500+ homes through 2029) + proximity to Fort Worth/DFW = 20–35% appreciation potential over 5 years. Green Plateau's location near Walsh Ranch and FM 1187 corridor positions it well for value capture.
+    </div>
+  </div>
+</div>
+
+<!-- MASTER-PLANNED COMMUNITIES -->
+<div class="section">Master-Planned Communities & Development</div>
+<div class="panel" style="animation-delay:.70s">
+  <div class="ph">
+    <div class="pt">Residential Development Projects · 2026–2029</div>
+    <div class="ptag">Kelly Ranch · MorningStar · Walsh Ranch</div>
+  </div>
+  <div class="pb">
+    <div class="tbl-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Development</th>
+            <th>Status / Timeline</th>
+            <th>Details & Impact</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="comp-label">Kelly Ranch</td>
+            <td class="comp-metric">Active · 2026–2029</td>
+            <td class="comp-desc"><strong>Sub-communities:</strong> Woodbridge Collection (Lennar), Rio Vista (Chesmar Homes), Sierra Vista (KB Home)<br><strong>Projected homes:</strong> 1,500+ through 2028–2029<br><strong>Price tiers:</strong> $400K–$2M+ (family-focused)<br><strong>Amenities:</strong> Parks, trails, community centers, shopping integration<br><strong>Impact:</strong> Primary driver of Aledo growth; will add 3,000–4,000+ residents</td>
+          </tr>
+          <tr>
+            <td class="comp-label">MorningStar</td>
+            <td class="comp-metric">Development · 2027–2030</td>
+            <td class="comp-desc"><strong>Separate major development</strong> adding hundreds of additional homes<br><strong>Target market:</strong> Move-up families & new construction buyers<br><strong>Integration:</strong> Will connect to FM 1187 commercial corridor<br><strong>Impact:</strong> Extends Aledo's westward growth; enhances retail/dining proximity</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Walsh Ranch (Extended)</td>
+            <td class="comp-metric">Phases ongoing</td>
+            <td class="comp-desc"><strong>Mixed-use village component:</strong> Walsh Commercial Village (retail, office, services)<br><strong>Residential phases:</strong> Continuing through 2028<br><strong>Commercial anchor:</strong> Retail/dining/entertainment hub on FM 1187<br><strong>Impact:</strong> Green Plateau proximity = walkable amenities, reduced commutes</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight ins-copper">
+      <strong>Developer activity signal</strong>
+      Major national builders (Lennar, Chesmar, KB Home) active investment in Aledo signals confidence in long-term growth. 1,500+ new homes through 2029 = sustained builder activity, job creation, and population influx. This reduces risk of market stagnation and supports appreciation.
+    </div>
+  </div>
+</div>
+
+<!-- INFRASTRUCTURE & SCHOOLS -->
+<div class="section">Infrastructure & School District Expansion</div>
+<div class="panel" style="animation-delay:.78s">
+  <div class="ph">
+    <div class="pt">I-20 Improvements · School Construction · Growth Planning</div>
+    <div class="ptag">TxDOT · Aledo ISD · City Master Plan</div>
+  </div>
+  <div class="pb">
+    <div class="tbl-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Infrastructure Project</th>
+            <th>Status / Timeline</th>
+            <th>Impact on Property Values</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="comp-label">I-20 Corridor Improvements</td>
+            <td class="comp-metric">Ongoing · 2026–2029</td>
+            <td class="comp-desc"><strong>Initiative:</strong> $1.6B TxDOT "Keep 20-30 Moving" program<br><strong>Projects:</strong> Highway widening, frontage road improvements, on/off-ramp enhancements<br><strong>Benefit:</strong> 15–20 min commute reduction to downtown Fort Worth, DFW Airport, Arlington, Grand Prairie<br><strong>Property impact:</strong> Enhanced connectivity attracts families & professionals; 8–12% faster appreciation vs. regional baseline</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Aledo ISD School Expansion</td>
+            <td class="comp-metric">Approved · 2027–2029</td>
+            <td class="comp-desc"><strong>Growth planning:</strong> Aledo Growth Committee actively planning for enrollment surge<br><strong>Projects:</strong> 2–3 new school facilities (elementary, middle, high school)<br><strong>Bond funding:</strong> Voter-approved expansions to maintain quality amid growth<br><strong>Property impact:</strong> Schools near new facilities appreciate 8–12% faster than district average. Quality schools = premier neighborhood status</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Commercial Corridor Development</td>
+            <td class="comp-metric">Planning/Active · 2026–2028</td>
+            <td class="comp-desc"><strong>Nodes:</strong> FM 1187 Corridor · Walsh Commercial Village · Highland Hills Business Park<br><strong>Mix:</strong> Retail, dining, office, services integration<br><strong>Green Plateau proximity:</strong> Walking distance to future shopping/restaurants; no long commutes to amenities<br><strong>Property impact:</strong> Retail/commercial proximity supports 5–8% rental premium if leasing out</td>
+          </tr>
+          <tr>
+            <td class="comp-label">Population-Driven Growth</td>
+            <td class="comp-metric">Forecast · 2027–2031</td>
+            <td class="comp-desc"><strong>Residents today:</strong> 8,000–9,000<br><strong>2031 target:</strong> 15,000–18,000 (90%+ growth)<br><strong>Annual pace:</strong> 7–9% through 2031<br><strong>Property impact:</strong> Sustained population growth outpaces new inventory by 2029; seller's market conditions emerge. Demand exceeds supply = appreciation accelerates</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- INVESTMENT TIMELINE -->
+<div class="section">Investment Timeline & Recommendation</div>
+<div class="panel" style="animation-delay:.86s">
+  <div class="ph">
+    <div class="pt">5-Year Market Forecast & Action Plan</div>
+    <div class="ptag">Strategic Timing · Hold/Buy/Sell Guidance</div>
+  </div>
+  <div class="pb">
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-period">Now: 2026–Q2 2027</div>
+        <div class="tl-data">
+          <span class="tl-metric">Market Condition: Buyer's</span>
+          <span class="tl-metric">DOM: 40–60 days</span>
+          <span class="tl-metric">Sale-to-list: 99%</span>
+          <strong>Recommendation: HOLD / BUY</strong><br>
+          Buyer-favorable market gives you negotiation power. Schools & I-20 improvements underway. Early entry point before appreciation accelerates. If selling: list now for best terms. If buying: strong position to negotiate price/terms.
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-period">Q2 2027–Q3 2028 (Transition)</div>
+        <div class="tl-data">
+          <span class="tl-metric">Market Condition: Shifting</span>
+          <span class="tl-metric">DOM: 25–40 days</span>
+          <span class="tl-metric">Sale-to-list: 100–101%</span>
+          <strong>Recommendation: HOLD</strong><br>
+          Infrastructure projects gain momentum. New schools open. Master-planned communities building out. Appreciation accelerates 5–8% annually. Property value climbing noticeably. Hold for continued gains without market peak risk.
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-period">Q3 2028–Q2 2029 (Peak Market)</div>
+        <div class="tl-data">
+          <span class="tl-metric">Market Condition: Seller's</span>
+          <span class="tl-metric">DOM: 15–25 days</span>
+          <span class="tl-metric">Sale-to-list: 102–105%</span>
+          <strong>Recommendation: CONSIDER SELLING (Peak)</strong><br>
+          Market shifts decisively in seller's favor. I-20 improvements nearing completion. New schools operational. Population influx outpaces inventory. Multiple offer scenarios return. Property value at peak + 25–30% above current. Optimal exit if taking gains.
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-period">Q2 2029–2031 (Mature Market)</div>
+        <div class="tl-data">
+          <span class="tl-metric">Market Condition: Stabilized</span>
+          <span class="tl-metric">DOM: 20–30 days</span>
+          <span class="tl-metric">Sale-to-list: 101–102%</span>
+          <strong>Recommendation: HOLD (Long-Term)</strong><br>
+          Market stabilizes at higher baseline. Growth steady but predictable. Median homes $680K–$750K (up from $583K). Schools established. Infrastructure mature. Continued 2–4% annual appreciation. Hold for long-term wealth building; risk of multiple compression lower.
+        </div>
+      </div>
+    </div>
+
+    <div class="insight ins-gold">
+      <strong>🎯 Strategic summary</strong>
+      <strong>Short-term (1–2 yr):</strong> Buyer-favorable conditions persist; negotiation power remains strong.<br>
+      <strong>Mid-term (3–4 yr):</strong> Appreciation accelerates dramatically (8–12% annually) as infrastructure + schools complete.<br>
+      <strong>Peak (3.5–4 yr):</strong> Seller's market emerges; best exit opportunity if taking gains.<br>
+      <strong>Long-term (5+ yr):</strong> Market stabilizes at higher level; continued 2–4% annual appreciation for wealth building.<br>
+      <strong>Green Plateau advantage:</strong> Near Walsh Ranch mixed-use village + FM 1187 corridor = early amenity capture + proximity premium.
+    </div>
+  </div>
+</div>
+
+<!-- MARKET DYNAMICS FORECAST -->
+<div class="section">Supply-Demand Dynamics · 2027–2031</div>
+<div class="panel" style="animation-delay:.94s">
+  <div class="ph">
+    <div class="pt">How Population Growth + New Construction = Market Shift</div>
+    <div class="ptag">Inventory vs. Demand Forecasts</div>
+  </div>
+  <div class="pb">
+    <div>
+      <div class="dist-bar">
+        <div class="dist-label"><strong>Now (2026)</strong></div>
+        <div class="dist-track"><div class="dist-fill" data-w="45" style="background:linear-gradient(90deg,rgba(200,120,80,.6),rgba(212,175,110,.4))"></div></div>
+        <div class="dist-pct" style="text-align:left">Buyer market · Inventory surplus</div>
+      </div>
+      <div class="dist-bar">
+        <div class="dist-label"><strong>2027–28</strong></div>
+        <div class="dist-track"><div class="dist-fill" data-w="60" style="background:linear-gradient(90deg,rgba(200,120,80,.5),rgba(212,175,110,.5))"></div></div>
+        <div class="dist-pct" style="text-align:left">Balanced · Inventories shrinking</div>
+      </div>
+      <div class="dist-bar">
+        <div class="dist-label"><strong>2029–31</strong></div>
+        <div class="dist-track"><div class="dist-fill" data-w="80" style="background:linear-gradient(90deg,rgba(212,175,110,.6),rgba(200,120,80,.4))"></div></div>
+        <div class="dist-pct" style="text-align:left">Seller market · Demand > supply</div>
+      </div>
+    </div>
+
+    <div class="insight ins-copper">
+      <strong>The dynamics:</strong> <strong>Now:</strong> 500–700 new homes/year added, but population stable. Inventory surplus = buyer advantage.<br>
+      <strong>2027–29:</strong> New construction continues (1,500+ homes), BUT population influx accelerates (7–9% annually). Demand rises faster than supply.<br>
+      <strong>By 2029:</strong> New inventory dries up (builds slow), population adds 1,500–2,000/year. Severe shortage develops. Sellers gain negotiating power. Prices accelerate 10–15% annually.
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="foot">
+  <div class="fsrc">
+    <strong style="color:var(--muted)">Current Market Data Sources:</strong>
+    <a href="https://www.zillow.com/aledo-tx/home-values" target="_blank">Zillow</a> ·
+    <a href="https://orchard.com/homes/zip/tx/aledo/76008" target="_blank">Orchard.com</a> ·
+    <a href="https://www.har.com/aledo/" target="_blank">HAR</a> ·
+    <a href="https://www.redfin.com/zipcode/76008" target="_blank">Redfin</a> ·
+    <a href="https://www.homes.com/" target="_blank">Homes.com</a><br>
+    <strong style="color:var(--muted)">Future Development Sources:</strong>
+    <a href="https://www.txdot.gov/keep20-30moving" target="_blank">TxDOT Keep 20-30 Moving</a> ·
+    <a href="https://www.aledoisd.org" target="_blank">Aledo ISD Growth Planning</a> ·
+    <a href="https://www.lennar.com/new-homes/texas/dallas-fort-worth/aledo/kelly-ranch/" target="_blank">Kelly Ranch</a> ·
+    <a href="https://aledotx.gov/government_/aledo_economic_development_corporation.php" target="_blank">Aledo Economic Development</a>
+  </div>
+  <div class="fstamp">2529 Green Plateau Dr · Aledo Market Dashboard + 5-Year Forecast · Nov 2026</div>
+</div>
+
+</div>
+
+<script>
+function showToast(m){
+  const t=document.getElementById('toast');t.textContent=m;t.style.display='block';t.style.opacity='1';
+  setTimeout(()=>{t.style.transition='opacity .4s';t.style.opacity='0';setTimeout(()=>{t.style.display='none';},400);},2800);
+}
+function copyLink(){
+  if(navigator.clipboard){navigator.clipboard.writeText(window.location.href).then(()=>{
+    const b=document.getElementById('copyBtn');const o=b.innerHTML;b.innerHTML='✓ Copied!';
+    setTimeout(()=>{b.innerHTML=o;},2000);showToast('✓ Dashboard URL copied');
+  }).catch(()=>{showToast('Copy failed — try manually')});}
+}
+function emailShare(){
+  const s=encodeURIComponent('2529 Green Plateau Dr Aledo 76008 · Market Dashboard');
+  const b=encodeURIComponent('Sharing: 2529 Green Plateau Dr, Aledo TX 76008\n\nKEY METRICS (Nov 2026):\n\nDays to Sell: 40-60 days median\nSale-to-List: 99%\nAnnual Volume: ~500 homes\nMedian Price: $582,900\nPrice Range: $250K–$2.75M\n\nFull dashboard: '+window.location.href);
+  window.location.href=`mailto:?subject=${s}&body=${b}`;showToast('📧 Opening email client…');
+}
+function downloadDash(){
+  const html=document.documentElement.outerHTML;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download='2529-Green-Plateau-Aledo-Market-Dashboard-Nov2026.html';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  showToast('⬇ Downloaded successfully!');
+}
+setTimeout(()=>{
+  document.querySelectorAll('[data-w]').forEach(el=>{
+    el.style.transition='width 1.2s cubic-bezier(.4,0,.2,1)';
+    el.style.width=el.dataset.w+'%';
+  });
+},280);
+</script>
+</body>
+</html>
